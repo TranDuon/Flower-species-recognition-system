@@ -1,0 +1,41 @@
+{
+  "models": [
+    {
+      "name": "cnn_keras_flowers",
+      "version": "1.0.0",
+      "framework": "keras",
+      "architecture": "keras_saved",
+      "weights_path": "artifacts/best_model.keras",
+      "class_names_path": "artifacts/class_names.json",
+      "input_size": 128
+    },
+    {
+      "name": "cnn_v1",
+      "version": "1.0.0",
+      "framework": "pytorch",
+      "architecture": "small_cnn",
+      "weights_path": "artifacts/cnn_v1.pth",
+      "class_names_path": "artifacts/class_names.json",
+      "input_size": 224
+    },
+    {
+      "name": "resnet18_v1",
+      "version": "1.0.0",
+      "framework": "pytorch",
+      "architecture": "resnet18",
+      "weights_path": "artifacts/resnet18_v1.pth",
+      "class_names_path": "artifacts/class_names.json",
+      "input_size": 224
+    },
+    {
+      "name": "cnn_v2",
+      "version": "2.0.0",
+      "framework": "pytorch",
+      "architecture": "small_cnn",
+      "weights_path": "artifacts/cnn_v2.pth",
+      "class_names_path": "artifacts/class_names.json",
+      "input_size": 224
+    }
+  ],
+  "default": "cnn_keras_flowers"
+}

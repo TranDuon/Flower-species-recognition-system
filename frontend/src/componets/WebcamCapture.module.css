@@ -1,0 +1,148 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.viewport {
+  position: relative;
+  border: 2px solid #334155;
+  border-radius: 12px;
+  min-height: 180px;
+  overflow: hidden;
+  background: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.viewport:hover {
+  border-color: #6366f1;
+  background: #1a1f35;
+}
+.video {
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  display: block;
+}
+
+.visible { display: block; }
+.hidden  { display: none;  }
+
+.preview {
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  display: block;
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px;
+}
+
+.placeholder:hover .icon {
+  transform: scale(1.15);
+}
+
+.placeholder:hover .hint {
+  color: #a5b4fc;
+}
+
+.icon {
+  font-size: 36px;
+  transition: transform 0.2s;
+}
+
+.hint {
+  color: #64748b;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.error {
+  margin: 0;
+  font-size: 13px;
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.startBtn,
+.captureBtn,
+.stopBtn,
+.clearBtn {
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+.startBtn:hover,
+.captureBtn:hover,
+.stopBtn:hover,
+.clearBtn:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+.startBtn {
+  background: linear-gradient(135deg, #10b981, #34d399);
+  color: #fff;
+}
+
+.captureBtn {
+  background: transparent;
+  border: 1px solid #10b981 !important;
+  color: #10b981;
+}
+
+.captureBtn:hover {
+  background: #10b981;
+  color: #fff;
+}
+
+.stopBtn {
+  background: transparent;
+  border: 1px solid #ef4444 !important;
+  color: #ef4444;
+}
+
+.stopBtn:hover {
+  background: #ef4444;
+  color: #fff;
+}
+
+.clearBtn {
+  background: transparent;
+  border: 1px solid #ef4444 !important;
+  color: #ef4444;
+}
+
+.clearBtn:hover {
+  background: #ef4444;
+  color: #fff;
+}

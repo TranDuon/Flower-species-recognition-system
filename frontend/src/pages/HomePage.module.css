@@ -1,0 +1,128 @@
+.page {
+  min-height: 100vh;
+  background: #62cdd1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 16px;
+  position: relative;
+}
+
+.card {
+  width: 100%;
+  max-width: 560px;
+  background: #1e293b;
+  border-radius: 16px;
+  border: 1px solid #334155;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.badge {
+  background: #312e81;
+  color: #a5b4fc;
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 13px;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.modelsHint {
+  margin: -12px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #f87171;
+}
+
+.predictBtn {
+  width: 100%;
+  padding: 13px 0;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #6366f1, #818cf8);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+.predictBtn:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.predictBtn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.predictBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tabs {
+  display: flex;
+  gap: 0;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px 0;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.tab:hover:not(.tabActive) {
+  background: #1e2d3d;
+  color: #94a3b8;
+}
+
+.tabActive {
+  background: #312e81;
+  color: #a5b4fc;
+}
+
+.divider {
+  height: 1px;
+  background: #334155;
+}

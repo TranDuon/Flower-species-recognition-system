@@ -1,0 +1,8 @@
+# Dùng cho image Docker: Flask + inference (PyTorch CPU + TensorFlow CPU).
+# torch/torchvision được cài riêng trong Dockerfile (wheel CPU).
+
+-r requirements.txt
+gunicorn>=22.0.0
+numpy>=1.24.0
+Pillow>=10.0.0
+tensorflow-cpu>=2.15.0,<2.17.0
