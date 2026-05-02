@@ -1,5 +1,8 @@
 # Chi tiết từng khối trong sơ đồ luồng hệ thống
 
+> **Cập nhật kiến trúc**: Đã bổ sung **flowers-api + MongoDB `flower_catalog`**, và tài liệu **theo từng model** trong **`lý thuyết/Model/`**, **`Khối/khoi-9-mongo-flowers-catalog.md`**, **`Khối/00-tong-quan.md`**.  
+> Các mục KHỐI bên dưới có thể vẫn dùng ví dụ cũ (CNN `.pth`); phần triển khai thực tế nhóm là **Keras + `aitraining/artifacts/`** như trong registry.
+
 Tài liệu này giải thích chi tiết từng khối trong sơ đồ draw.io (`Luồng.drawio`):  
 định nghĩa, file tương ứng, cách xây dựng, cách hoạt động, mục đích, vai trò, và tương tác với các khối khác.
 

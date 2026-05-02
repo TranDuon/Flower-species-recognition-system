@@ -1,49 +1,61 @@
 # Tổng quan — Các khối trong sơ đồ luồng hệ thống
 
-Folder này chứa tài liệu chi tiết cho từng khối trong sơ đồ `Luồng.drawio`.  
-Mỗi file mô tả: định nghĩa, file tương ứng, cách xây dựng, cách hoạt động, mục đích, và tương tác.
+Folder `Khối/` chứa tài liệu chi tiết cho từng khối trong sơ đồ `Luồng.drawio`.  
+Thư mục **`Model/`** (cùng cấp `Khối/`) mô tả **từng model inference** trong `backend/config/models_registry.json`.
 
 ---
 
-## Sơ đồ luồng tổng quan
+## Sơ đồ luồng tổng quan (cập nhật — có Mongo catalog)
 
 ```
 [Actor/User]
-    │  Webcam capture / Upload image
+    │  Webcam / Upload
     ▼
-[Frontend Web UI]  ◄──────────────────── JSON response (top_k)
-    │  POST /api/predict                         │
-    │  GET /api/models                           │
-    ▼                                            │
-[Flask Backend API] ──────────────────────────►─┘
-    │  Predict request
+[Frontend Web UI]
+    │  POST /api/predict          GET /api/models
+    │  GET /flowers-api/… → nginx → flowers-api
+    ▼                              ▼
+[Flask Backend API]          [flowers-api Node]
+    │  Predict                      │  Mongo findOne
+    ▼                               ▼
+[Models Service]              [(MongoDB) flower_catalog.flowers]
+    │
     ▼
-[Models Service (Inference)]
-    │  Load Model + preprocess config    │  Save log (optional)
-    ▼                                    ▼
-[Model Artifacts]               [Uploads/Logs]
+[Model Artifacts — aitraining/artifacts]
 
 ─────────────── OFFLINE ───────────────
 [CNN/ResNet Training]
-    │  Export trained model     │  Export metrics/figures
-    ▼                           ▼
-[Model Artifacts]          [Report Assets]
+    │  Export weights + class_names
+    ▼
+[Model Artifacts]
 ```
+
+**Sơ đồ Draw.io (chỉnh sửa / export PNG):** `lý thuyết/Luồng.drawio` — hướng dẫn xuất: `lý thuyết/HUONG-DAN-export-Luong-PNG.md`. Bản Mermaid (xem trên GitHub): `lý thuyết/so-do-luong-tong-quan.md`.
 
 ---
 
-## Danh sách file trong folder này
+## Danh sách file trong folder `Khối/`
 
 | File | Khối | Công nghệ | Online/Offline |
 |---|---|---|---|
 | `khoi-1-actor.md` | Actor (User) | — | Online |
-| `khoi-2-frontend-web-ui.md` | Frontend Web UI | React.js + Vite | Online |
+| `khoi-2-frontend-web-ui.md` | Frontend Web UI | React + Vite | Online |
 | `khoi-3-flask-backend-api.md` | Flask Backend API | Python + Flask | Online |
-| `khoi-4-models-service.md` | Models Service (Inference) | Python + PyTorch | Online |
-| `khoi-5-model-artifacts.md` | Model Artifacts | File tĩnh (.pth, .json) | Cầu nối |
-| `khoi-6-uploads-logs.md` | Uploads / Logs | Python logging | Online (ghi) |
-| `khoi-7-training-pipeline.md` | Training Pipeline (CNN/ResNet) | Python + Jupyter | Offline |
+| `khoi-4-models-service.md` | Models Service | PyTorch **và** TensorFlow/Keras | Online |
+| `khoi-5-model-artifacts.md` | Model Artifacts | `.keras`/`.h5`/`.pth`, `class_names*.json` | Cầu nối |
+| `khoi-6-uploads-logs.md` | Uploads / Logs | Mongo + filesystem | Online |
+| `khoi-7-training-pipeline.md` | Training Pipeline | Notebook/script | Offline |
 | `khoi-8-report-assets.md` | Report Assets | matplotlib | Offline |
+| `khoi-9-mongo-flowers-catalog.md` | Flower Catalog API | Node + Mongoose | Online |
+
+## Thư mục `Model/` (chi tiết từng model)
+
+| File | Nội dung |
+|---|---|
+| `../Model/README.md` | Mục lục + luồng predict → Mongo |
+| `../Model/model-flowers_team_best_model4.md` | Default Keras |
+| `../Model/model-flowers_team_v7_softmax.md` | Keras + preprocess ResNet |
+| `../Model/model-flowers_team_resnet50.md` | ResNet50 `.h5` |
 
 ---
 
@@ -53,26 +65,30 @@ Mỗi file mô tả: định nghĩa, file tương ứng, cách xây dựng, các
 |---|---|---|
 | Actor | Frontend Web UI | File ảnh, chọn model/top_k |
 | Frontend Web UI | Flask Backend API | `POST /api/predict`, `GET /api/models` |
+| Frontend Web UI | flowers-api (nginx `/flowers-api`) | Chi tiết loài (`GET /api/flowers/:name`) |
 | Flask Backend API | Frontend Web UI | JSON response (predictions, meta) |
 | Flask Backend API | Models Service | Gọi `predict(image, model_name, top_k)` |
-| Flask Backend API | Uploads/Logs | Lưu ảnh upload (optional) |
+| Flask Backend API | Uploads/Logs / Mongo | Log vận hành, ảnh (tuỳ cấu hình) |
+| flowers-api | MongoDB `flower_catalog` | Collection `flowers` |
 | Models Service | Flask Backend API | Trả `[{ label, prob }]` top-k |
-| Models Service | Model Artifacts | Đọc `.pth`, `class_names.json`, `preprocess.json` |
-| Models Service | Uploads/Logs | Ghi log latency (optional) |
-| Training Pipeline | Model Artifacts | Xuất `.pth`, `class_names.json`, `preprocess.json` |
+| Models Service | Model Artifacts | Đọc `.keras`/`.h5`/`.pth`, `class_names*.json` |
+| Training Pipeline | Model Artifacts | Xuất weights + file nhãn |
 | Training Pipeline | Report Assets | Xuất biểu đồ loss/accuracy, confusion matrix |
 
 ---
 
-## Ghi chú về folder `training/` vs `backend/`
+## Ghi chú cấu trúc repo
 
 ```
 Deep-Learning/
-├── backend/      → Khối 3 + 4 + 5 + 6  (online, chạy khi demo)
-├── frontend/     → Khối 2               (online, chạy khi demo)
-└── training/     → Khối 7 + 8           (offline, chạy trước khi demo)
+├── backend/                 → Flask + ModelService + registry
+├── backend/mongo-flowers/    → Khối 9 (flowers-api)
+├── frontend/               → Khối 2
+├── aitraining/artifacts/    → Khối 5 (mount Docker)
+└── docker-compose.yml
 ```
 
-- **Online**: cần chạy cùng lúc khi demo.  
-- **Offline**: chạy một lần trước, xuất file, không cần giữ chạy.  
-- **Model Artifacts** (`backend/artifacts/`) là điểm giao nhau duy nhất giữa offline và online.
+- **Artifact inference**: `aitraining/artifacts/` (`MODEL_ARTIFACTS_ROOT`).
+- Mongo thường có **hai DB**: `deep_learning_app` (log Flask), `flower_catalog` (flowers-api).
+
+---

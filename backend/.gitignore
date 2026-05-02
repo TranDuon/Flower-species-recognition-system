@@ -1,0 +1,3 @@
+var/uploads/
+__pycache__/
+*.pyc

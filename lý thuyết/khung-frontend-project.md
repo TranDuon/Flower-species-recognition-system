@@ -1,7 +1,9 @@
-## Khung project frontend (React.js + gọi Flask API)
+## Khung project frontend (React.js + Flask API + Mongo catalog API)
 
 Khung này tương ứng với box **Frontend web UI** trong sơ đồ kiến trúc.  
-Mục tiêu: 1 trang chính cho phép upload/chụp ảnh, chọn model, gọi Flask API, hiển thị top-k.
+Mục tiêu: upload/chụp ảnh, chọn model, gọi Flask predict; sau đó tra **flowers-api** (đường dùng chung `/flowers-api` trong Docker) để hiển thị chi tiết loài hoa tiếng Việt.
+
+Chi tiết gọi catalog: `src/services/flowerDetailService.js`, `src/config/apiConfig.jsx` (`FLOWERS_API_BASE_URL`).
 
 ```text
 Deep-Learning/
@@ -38,9 +40,8 @@ Deep-Learning/
    │   │   └─ NotificationBar.jsx    → Hiển thị thông báo lỗi/thành công (optional)
    │   │
    │   ├─ services/
-   │   │   └─ apiClient.js      → Hàm gọi Flask API:
-   │   │                          - `getModels()`  → GET  /api/models
-   │   │                          - `predict()`    → POST /api/predict (gửi FormData: file, model_name, top_k)
+   │   │   ├─ apiClient.js       → Flask: GET /api/models, POST /api/predict
+   │   │   └─ flowerDetailService.js → Mongo catalog: GET flowers-api `/flowers/:name`
    │   │
    │   ├─ hooks/                # (tuỳ chọn, nếu bạn muốn tách logic)
    │   │   └─ useWebcam.js      → Hook xử lý getUserMedia, start/stop stream, capture frame

@@ -1,41 +1,34 @@
 {
   "models": [
     {
-      "name": "cnn_keras_flowers",
+      "name": "flowers_team_best_model4",
       "version": "1.0.0",
       "framework": "keras",
       "architecture": "keras_saved",
-      "weights_path": "artifacts/best_model.keras",
+      "weights_path": "artifacts/team_best_model4.keras",
       "class_names_path": "artifacts/class_names.json",
-      "input_size": 128
+      "input_size": 224
     },
     {
-      "name": "cnn_v1",
+      "name": "flowers_team_v7_softmax",
       "version": "1.0.0",
-      "framework": "pytorch",
-      "architecture": "small_cnn",
-      "weights_path": "artifacts/cnn_v1.pth",
-      "class_names_path": "artifacts/class_names.json",
-      "input_size": 224
+      "framework": "keras",
+      "architecture": "keras_saved",
+      "weights_path": "artifacts/team_v7_low_lr_softmax.keras",
+      "class_names_path": "artifacts/class_names_tf_image_dataset_order.json",
+      "input_size": 224,
+      "keras_preprocess": "imagenet_resnet"
     },
     {
-      "name": "resnet18_v1",
+      "name": "flowers_team_resnet50",
       "version": "1.0.0",
-      "framework": "pytorch",
-      "architecture": "resnet18",
-      "weights_path": "artifacts/resnet18_v1.pth",
-      "class_names_path": "artifacts/class_names.json",
-      "input_size": 224
-    },
-    {
-      "name": "cnn_v2",
-      "version": "2.0.0",
-      "framework": "pytorch",
-      "architecture": "small_cnn",
-      "weights_path": "artifacts/cnn_v2.pth",
-      "class_names_path": "artifacts/class_names.json",
-      "input_size": 224
+      "framework": "keras",
+      "architecture": "keras_saved",
+      "weights_path": "artifacts/team_resnet50_flower.h5",
+      "class_names_path": "artifacts/class_names_tf_image_dataset_order.json",
+      "input_size": 224,
+      "keras_preprocess": "imagenet_resnet50"
     }
   ],
-  "default": "cnn_keras_flowers"
+  "default": "flowers_team_best_model4"
 }

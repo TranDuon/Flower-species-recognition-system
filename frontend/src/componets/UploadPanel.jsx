@@ -36,9 +36,11 @@ export default function UploadPanel({ onImageSelect }) {
       <input ref={inputRef} type="file" accept="image/*" onChange={handleChange} style={{ display: "none" }} />
 
       {previewUrl && (
-        <button className={styles.clearBtn} onClick={handleClear}>
-          Xoá ảnh
-        </button>
+        <div className={styles.clearWrap}>
+          <button type="button" className={styles.clearBtn} onClick={handleClear}>
+            Xoá ảnh
+          </button>
+        </div>
       )}
     </div>
   );

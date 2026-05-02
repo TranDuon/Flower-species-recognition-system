@@ -1,5 +1,5 @@
-# Dùng cho image Docker: Flask + inference (PyTorch CPU + TensorFlow CPU).
-# torch/torchvision được cài riêng trong Dockerfile (wheel CPU).
+# Docker image: Flask + inference (PyTorch CPU + TensorFlow CPU).
+# torch/torchvision: installed in Dockerfile (CPU wheels), not listed here.
 
 -r requirements.txt
 gunicorn>=22.0.0

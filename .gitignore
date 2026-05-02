@@ -1,0 +1,14 @@
+# Bản copy ảnh từ volume Docker (docker compose cp) — không commit
+uploads_export/
+
+**/__pycache__/
+**/*.pyc
+.venv/
+venv/
+
+# Model weights — vượt giới hạn GitHub (100MB/file). Chia sẻ qua Drive / Git LFS / copy thủ công vào aitraining/artifacts/
+aitraining/artifacts/*.keras
+aitraining/artifacts/*.h5
+# PyTorch checkpoints nếu có (thường lớn)
+aitraining/artifacts/*.pt
+aitraining/artifacts/*.pth

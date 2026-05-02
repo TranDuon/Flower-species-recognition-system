@@ -12,10 +12,20 @@ Tài liệu này mô tả kiến trúc tổng quát cho website demo phân loạ
 - **Hỗ trợ ảnh có nhiều bông hoa (không tách từng bông)**: hệ thống dự đoán **top-k cho toàn ảnh**; kết quả thường nghiêng về loài “nổi bật nhất” trong ảnh.
 - **Dễ mở rộng**: thêm model mới bằng cách đăng ký vào “model registry”.
 - **Tách bạch train vs inference**: quá trình huấn luyện là offline; website chỉ dùng model đã train.
+- **Catalog loài hoa (MongoDB)**: sau predict, frontend tra **`flowers-api`** để hiển thị mô tả tiếng Việt — tách khỏi Flask inference.
 
 ---
 
 ## 2) Kiến trúc tổng quan
+
+### Docker Compose & Mongo catalog (cập nhật)
+
+- **`mongo`**: một cụm MongoDB (Compose map host **27117** → container **27017**).
+- **`backend`**: Flask + ModelService; DB **`deep_learning_app`** cho **operational logs** (tuỳ bật).
+- **`flowers-api`**: Node + Mongoose; DB **`flower_catalog`**, collection **`flowers`** — chi tiết khối xem `lý thuyết/Khối/khoi-9-mongo-flowers-catalog.md`.
+- **`frontend`**: nginx phục vụ static React + proxy **`/api`** → backend, **`/flowers-api`** → flowers-api.
+
+Chi tiết từng **model inference**: **`lý thuyết/Model/`**.
 
 ### Các khối chính
 

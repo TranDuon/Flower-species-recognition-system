@@ -11,7 +11,7 @@
 
 Trong thư mục gốc của repo (có file `docker-compose.yml`):
 
-```bashV
+```bash
 docker compose build
 docker compose up
 ```
@@ -94,4 +94,5 @@ VITE_API_BASE_URL=http://localhost:5000/api
 - Lần **`docker compose build` đầu tiên** có thể mất nhiều phút và tải vài GB (TensorFlow, PyTorch).
 - Image backend dự kiến chạy trên **Linux containers** (Docker Desktop Windows/macOS thường dùng sẵn kiến trúc này).
 
-Chi tiết huấn luyện / pipeline: xem `aitraining/README.md`.
+Chi tiết huấn luyện / pipeline: xem `aitraining/README.md`.  
+**Tài liệu lý thuyết / kiến trúc / theo từng model**: xem thư mục **`lý thuyết/`** (`lý thuyết/README.md`, `lý thuyết/Model/`).

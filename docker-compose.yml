@@ -1,12 +1,61 @@
 services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    # Host 27117 -> container 27017: tránh trùng Mongo cài sẵn trên Windows (27017). Compass: mongodb://localhost:27117
+    # Backend vẫn dùng MONGODB_URI=mongodb://mongo:27017 (tên service + cổng nội bộ trong mạng Docker).
+    ports:
+      - "27117:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 8
+      start_period: 10s
+
   backend:
     build:
       context: .
       dockerfile: backend/Dockerfile
     ports:
       - "5000:5000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - backend_uploads:/app/backend/var/uploads
+      # Trùng với thư mục trên máy: thêm/sửa artifacts (vd. class_names.json) không cần rebuild image.
+      - ./aitraining:/app/aitraining:ro
     environment:
       MODEL_ARTIFACTS_ROOT: /app/aitraining
+      ENABLE_OPERATIONAL_LOG: "true"
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DATABASE: deep_learning_app
+      MONGODB_COLLECTION: prediction_logs
+      SAVE_UPLOADED_IMAGES: "true"
+      UPLOAD_STORAGE_DIR: /app/backend/var/uploads
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+
+  flowers-api:
+    build:
+      context: ./backend/mongo-flowers
+      dockerfile: Dockerfile
+    ports:
+      # Host 5001 hay bị chiếm (node/tiến trình local) → map host 5002 → container 5001
+      - "5002:5001"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./aitraining:/aitraining:ro
+    environment:
+      PORT: 5001
+      MONGODB_URI: mongodb://mongo:27017
+      FLOWERS_DB_NAME: flower_catalog
+      CLASS_NAMES_PATH: /aitraining/artifacts/class_names.json
 
   frontend:
     build:
@@ -14,7 +63,13 @@ services:
       dockerfile: frontend/Dockerfile
       args:
         VITE_API_BASE_URL: /api
+        VITE_FLOWERS_API_BASE_URL: /flowers-api
     ports:
       - "8080:80"
     depends_on:
       - backend
+      - flowers-api
+
+volumes:
+  mongo_data:
+  backend_uploads:

@@ -13,13 +13,12 @@ from torchvision.models import resnet18
 from services.model_arch import SmallCNN
 
 # Type alias: torch pack = (model, class_names, transform)
-# keras pack = (model, class_names, input_size)
+# keras pack = (model, class_names, input_size, keras_preprocess)
 
 
 class ModelService:
     """
     Load model theo registry, cache trong RAM, chạy inference trả list [{label, prob}, ...].
-
     ``artifacts_root``: thư mục gốc để resolve ``weights_path`` / ``class_names_path`` trong registry
     (vd. ``artifacts/cnn_v1.pth`` → ``{artifacts_root}/artifacts/cnn_v1.pth``).
     Mặc định: thư mục backend; hoặc ``MODEL_ARTIFACTS_ROOT``; hoặc ``../aitraining`` nếu có ``aitraining/artifacts``.
@@ -34,10 +33,9 @@ class ModelService:
         for m in raw["models"]:
             self._by_name[m["name"]] = m
         self._cache_torch: Dict[str, Tuple[nn.Module, List[str], transforms.Compose]] = {}
-        self._cache_keras: Dict[str, Tuple[Any, List[str], int]] = {}
+        self._cache_keras: Dict[str, Tuple[Any, List[str], int, str]] = {}
 
     def list_public_models(self) -> Dict[str, Any]:
-        """Chỉ các field hiển thị cho Frontend."""
         models = [
             {"name": m["name"], "version": m["version"], "framework": m["framework"]}
             for m in self._by_name.values()
@@ -50,15 +48,33 @@ class ModelService:
     def get_model_version(self, name: str) -> str:
         return self._by_name[name].get("version", "1.0.0")
 
+    def default_model_name(self) -> str:
+        """Tên model mặc định khi client không gửi model_name (theo registry hoặc model đầu tiên)."""
+        if self._default_name and self._default_name in self._by_name:
+            return self._default_name
+        if not self._by_name:
+            raise RuntimeError("models_registry.json has no models.")
+        return next(iter(self._by_name))
+
     def _abs(self, rel: str) -> str:
         return os.path.join(self._artifacts_root, rel.replace("/", os.sep))
 
     def _load_class_names(self, rel_path: str) -> List[str]:
         path = self._abs(rel_path)
+        if not os.path.isfile(path):
+            raise FileNotFoundError(f"Missing class names file: {path}")
+        low = path.lower()
+        if low.endswith(".txt"):
+            with open(path, encoding="utf-8") as f:
+                names = [ln.strip() for ln in f.readlines()]
+            names = [n for n in names if n]
+            if not names:
+                raise ValueError("class_names.txt must contain at least one non-empty line.")
+            return names
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
         if not isinstance(data, list) or not data:
-            raise ValueError("class_names.json must be a non-empty list of strings.")
+            raise ValueError("class_names JSON must be a non-empty list of strings.")
         return [str(x) for x in data]
 
     def _build_model(self, arch: str, num_classes: int) -> nn.Module:
@@ -112,7 +128,17 @@ class ModelService:
         self._cache_torch[model_name] = (model, class_names, tfm)
         return self._cache_torch[model_name]
 
-    def _ensure_loaded_keras(self, model_name: str) -> Tuple[Any, List[str], int]:
+    def _keras_preprocess_mode(self, cfg: Dict[str, Any]) -> str:
+        """scale: resize + /255. imagenet_resnet50 / imagenet_resnet: preprocess_input ImageNet (ảnh RGB 0–255),
+        khớp train_resnet50.py + predict.py và train_variants.py (v7)."""
+        v = str(cfg.get("keras_preprocess", "scale")).strip().lower()
+        if v in ("scale", "imagenet_resnet50", "imagenet_resnet"):
+            return v
+        raise ValueError(
+            "Unsupported keras_preprocess. Dùng 'scale', 'imagenet_resnet50', hoặc 'imagenet_resnet'."
+        )
+
+    def _ensure_loaded_keras(self, model_name: str) -> Tuple[Any, List[str], int, str]:
         if model_name in self._cache_keras:
             return self._cache_keras[model_name]
 
@@ -129,9 +155,10 @@ class ModelService:
         if not os.path.isfile(wpath):
             raise FileNotFoundError(f"Missing Keras model file: {wpath}")
 
-        model = tf.keras.models.load_model(wpath)
+        model = tf.keras.models.load_model(wpath, compile=False)
         input_size = int(cfg.get("input_size", 224))
-        self._cache_keras[model_name] = (model, class_names, input_size)
+        pre = self._keras_preprocess_mode(cfg)
+        self._cache_keras[model_name] = (model, class_names, input_size, pre)
         return self._cache_keras[model_name]
 
     def _framework(self, cfg: Dict[str, Any]) -> str:
@@ -164,12 +191,22 @@ class ModelService:
     def _predict_keras(self, image: Image.Image, model_name: str, top_k: int) -> List[Dict[str, Any]]:
         import tensorflow as tf
 
-        model, class_names, input_size = self._ensure_loaded_keras(model_name)
+        model, class_names, input_size, pre_mode = self._ensure_loaded_keras(model_name)
         img = image.convert("RGB").resize((input_size, input_size))
-        arr = np.asarray(img, dtype=np.float32) / 255.0
-        arr = np.expand_dims(arr, 0)
+        hwc = np.asarray(img, dtype=np.float32)
+        if pre_mode == "scale":
+            batch = np.expand_dims(hwc / 255.0, axis=0)
+        elif pre_mode == "imagenet_resnet50":
+            from tensorflow.keras.applications.resnet50 import preprocess_input as keras_preprocess_input
 
-        out = model(arr, training=False).numpy()[0]
+            batch = keras_preprocess_input(np.expand_dims(hwc, axis=0))
+        else:
+            # train_variants.py: tf.keras.applications.resnet.preprocess_input
+            from tensorflow.keras.applications.resnet import preprocess_input as keras_preprocess_input
+
+            batch = keras_preprocess_input(np.expand_dims(hwc, axis=0))
+
+        out = model(batch, training=False).numpy()[0]
         s = float(out.sum())
         if 0.99 <= s <= 1.01:
             probs = out.astype(np.float64)

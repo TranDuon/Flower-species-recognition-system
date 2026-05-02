@@ -53,5 +53,10 @@ Deep-Learning/
    └─ plots/                     → Biểu đồ loss/accuracy, confusion matrix (dùng cho báo cáo)
 ```
 
-> **Luồng bàn giao model**: team train chạy notebook trong `training/` → xuất file `.pth` + `class_names.json` + `preprocess.json` → copy vào `backend/artifacts/` → backend tự load khi khởi động.
+> **Triển khai hiện tại (nhóm)**  
+> - Artifact inference nằm dưới **`aitraining/artifacts/`** (Compose mount vào backend qua `MODEL_ARTIFACTS_ROOT`).  
+> - Catalog loài hoa (MongoDB) do service **`backend/mongo-flowers/`** (Docker `flowers-api`), không nằm trong Flask app chính.  
+> - Registry thực tế: **`backend/config/models_registry.json`** — có thể trỏ tới `.keras`/`.h5` và TensorFlow/Keras preprocess.
+
+> **Luồng bàn giao model**: notebook/script train → xuất weights + `class_names*.json` → đặt vào **`aitraining/artifacts/`** → cập nhật **`models_registry.json`** → rebuild image backend khi đổi registry.
 
